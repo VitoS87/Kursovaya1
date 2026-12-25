@@ -1,0 +1,389 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
+        xmlns:conv="using:Avalonia.Data.Converters"
+        x:Class="FurnitureSales.Views.MainWindow"
+        Title="Учёт продаж мебели — курсовая работа"
+        Width="1280" Height="800"
+        Background="#F5F6FA">
+
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#2F6FED"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#666"/>
+            <Setter Property="Margin" Value="0,6,0,2"/>
+        </Style>
+        <Style Selector="DataGrid">
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="#FFE9E9" Padding="10,6"
+                IsVisible="{Binding LastError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding LastError}" Foreground="#B00020" FontWeight="Bold"/>
+        </Border>
+
+        <TabControl Margin="10">
+
+            <!-- ================= 1. МОДЕЛИ ================= -->
+            <TabItem Header="Модели">
+                <Grid ColumnDefinitions="360,*" Margin="10">
+                    <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="16"
+                            BoxShadow="0 2 8 0 #22000000" Margin="0,0,12,0">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Модель мебели" Classes="h2"/>
+                            <TextBlock Text="Название мебели" Classes="label"/>
+                            <TextBox Text="{Binding NewModel.Name}" Watermark="Диван угловой"/>
+                            <TextBlock Text="Модель (артикул)" Classes="label"/>
+                            <TextBox Text="{Binding NewModel.Article}" Watermark="DIV-01"/>
+                            <TextBlock Text="Характеристики" Classes="label"/>
+                            <TextBox Text="{Binding NewModel.Characteristics}" AcceptsReturn="True" Height="70"
+                                     Watermark="Ткань, размеры, материал"/>
+                            <TextBlock Text="Стоимость, ₽ (больше 0)" Classes="label"/>
+                            <TextBox Text="{Binding NewModel.Price}" Watermark="0.00"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Classes="accent" Content="Добавить" Command="{Binding AddModelCommand}"/>
+                                <Button Content="Сохранить" Command="{Binding UpdateModelCommand}"/>
+                                <Button Content="Удалить" Command="{Binding DeleteModelCommand}"
+                                        Background="#E5484D" Foreground="White"/>
+                            </StackPanel>
+                            <Button Content="Прогноз спроса (МНК)" Command="{Binding BuildForecastCommand}" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding ForecastResult}" TextWrapping="Wrap" Foreground="#2F6FED"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Список моделей мебели" Classes="h2"/>
+                            <DataGrid ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding ModelId}" Width="50"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Модель" Binding="{Binding Article}" Width="110"/>
+                                    <DataGridTextColumn Header="Характеристики" Binding="{Binding Characteristics}" Width="*"/>
+                                    <DataGridTextColumn Header="Стоимость, ₽" Binding="{Binding Price, StringFormat=N2}" Width="120"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 2. ПОКУПАТЕЛИ ================= -->
+            <TabItem Header="Покупатели">
+                <Grid ColumnDefinitions="360,*" Margin="10">
+                    <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="16"
+                            BoxShadow="0 2 8 0 #22000000" Margin="0,0,12,0">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Покупатель" Classes="h2"/>
+                            <TextBlock Text="Код покупателя" Classes="label"/>
+                            <TextBox Text="{Binding NewCustomer.Code}" Watermark="C-006"/>
+                            <TextBlock Text="Название покупателя" Classes="label"/>
+                            <TextBox Text="{Binding NewCustomer.Name}" Watermark="ООО «Пример»"/>
+                            <TextBlock Text="Адрес" Classes="label"/>
+                            <TextBox Text="{Binding NewCustomer.Address}" Watermark="Город, улица, дом"/>
+                            <TextBlock Text="Телефон" Classes="label"/>
+                            <TextBox Text="{Binding NewCustomer.Phone}" Watermark="+7 ..."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Classes="accent" Content="Добавить" Command="{Binding AddCustomerCommand}"/>
+                                <Button Content="Сохранить" Command="{Binding UpdateCustomerCommand}"/>
+                                <Button Content="Удалить" Command="{Binding DeleteCustomerCommand}"
+                                        Background="#E5484D" Foreground="White"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Список покупателей" Classes="h2"/>
+                            <DataGrid ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding CustomerId}" Width="50"/>
+                                    <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="90"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="*"/>
+                                    <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="140"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 3. ДОГОВОРЫ ================= -->
+            <TabItem Header="Договоры">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="10">
+                    <Border Grid.Row="0" Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="Фильтр:" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <StackPanel>
+                                <TextBlock Text="Дата с" Classes="label"/>
+                                <CalendarDatePicker SelectedDate="{Binding FilterFrom}" Width="150"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Дата по" Classes="label"/>
+                                <CalendarDatePicker SelectedDate="{Binding FilterTo}" Width="150"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Покупатель" Classes="label"/>
+                                <ComboBox Width="220" ItemsSource="{Binding Customers}"
+                                          SelectedItem="{Binding FilterCustomer}"
+                                          PlaceholderText="Все покупатели"/>
+                            </StackPanel>
+                            <Button Classes="accent" Content="Применить" Command="{Binding ApplyFilterCommand}"
+                                    VerticalAlignment="Bottom"/>
+                            <Button Content="Сбросить" Command="{Binding ResetFilterCommand}" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="Новый договор:" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <StackPanel>
+                                <TextBlock Text="Номер договора" Classes="label"/>
+                                <TextBox Text="{Binding NewContractNumber}" Width="150" Watermark="Д-2024-009"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Покупатель" Classes="label"/>
+                                <ComboBox Width="220" ItemsSource="{Binding Customers}"
+                                          SelectedItem="{Binding NewContractCustomer}"
+                                          PlaceholderText="Выберите покупателя"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Дата оформления" Classes="label"/>
+                                <CalendarDatePicker SelectedDate="{Binding NewContractSigned}" Width="150"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Дата исполнения" Classes="label"/>
+                                <CalendarDatePicker SelectedDate="{Binding NewContractExecution}" Width="150"/>
+                            </StackPanel>
+                            <Button Classes="accent" Content="Создать договор" Command="{Binding AddContractCommand}"
+                                    VerticalAlignment="Bottom"/>
+                            <Button Content="Удалить договор" Command="{Binding DeleteContractCommand}"
+                                    Background="#E5484D" Foreground="White" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="8">
+                        <DataGrid ItemsSource="{Binding Contracts}" SelectedItem="{Binding SelectedContract}"
+                                  AutoGenerateColumns="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="№ договора" Binding="{Binding Number}" Width="130"/>
+                                <DataGridTextColumn Header="Покупатель" Binding="{Binding CustomerName}" Width="*"/>
+                                <DataGridTextColumn Header="Оформлен" Binding="{Binding SignedDate, StringFormat=d}" Width="110"/>
+                                <DataGridTextColumn Header="Исполнить" Binding="{Binding ExecutionDate, StringFormat=d}" Width="110"/>
+                                <DataGridTextColumn Header="Сумма, ₽" Binding="{Binding Total, StringFormat=N2}" Width="120"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 4. ПРОДАЖИ ================= -->
+            <TabItem Header="Продажи">
+                <Grid ColumnDefinitions="360,*" Margin="10">
+                    <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="16"
+                            BoxShadow="0 2 8 0 #22000000" Margin="0,0,12,0">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Оформление продажи" Classes="h2"/>
+                            <TextBlock Text="Договор" Classes="label"/>
+                            <ComboBox ItemsSource="{Binding Contracts}" SelectedItem="{Binding SelectedSaleContract}"
+                                      PlaceholderText="Выберите договор"/>
+                            <TextBlock Text="Модель мебели" Classes="label"/>
+                            <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedSaleModel}"
+                                      PlaceholderText="Выберите модель"/>
+                            <TextBlock Text="Стоимость единицы, ₽ (подставляется автоматически)" Classes="label"/>
+                            <TextBox Text="{Binding SelectedSaleModel.Price}" IsReadOnly="True"/>
+                            <TextBlock Text="Количество, шт." Classes="label"/>
+                            <TextBox Text="{Binding SaleQuantity}" Watermark="1"/>
+                            <Border Background="#EEF3FF" CornerRadius="6" Padding="12" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Сумма продажи" FontSize="12" Foreground="#555"/>
+                                    <TextBlock Text="{Binding SaleSum, StringFormat={}{0:N2} ₽}"
+                                               FontSize="26" FontWeight="Bold" Foreground="#2F6FED"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Classes="accent" Content="Добавить продажу"
+                                    Command="{Binding AddSaleCommand}" Margin="0,14,0,0"/>
+                            <Button Content="Удалить выбранную продажу" Command="{Binding DeleteSaleCommand}"
+                                    Background="#E5484D" Foreground="White"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Факты продаж" Classes="h2"/>
+                            <DataGrid ItemsSource="{Binding Sales}" SelectedItem="{Binding SelectedSale}"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding SaleId}" Width="50"/>
+                                    <DataGridTextColumn Header="Договор" Binding="{Binding ContractNumber}" Width="120"/>
+                                    <DataGridTextColumn Header="Модель" Binding="{Binding ModelName}" Width="*"/>
+                                    <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="80"/>
+                                    <DataGridTextColumn Header="Цена, ₽" Binding="{Binding UnitPrice, StringFormat=N2}" Width="110"/>
+                                    <DataGridTextColumn Header="Сумма, ₽" Binding="{Binding Sum, StringFormat=N2}" Width="120"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 5. ОТЧЁТЫ ================= -->
+            <TabItem Header="Отчёты">
+                <Grid RowDefinitions="Auto,*" Margin="10">
+                    <Border Grid.Row="0" Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="Отчёт:" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <ComboBox Width="380" ItemsSource="{Binding ReportNames}"
+                                      SelectedIndex="{Binding SelectedReportIndex}"/>
+                            <Button Classes="accent" Content="Построить" Command="{Binding BuildReportCommand}"/>
+                            <Button Content="В Excel" Command="{Binding ExportReportExcelCommand}"/>
+                            <Button Content="В PDF" Command="{Binding ExportReportPdfCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ReportTitle}" Classes="h2"/>
+                            <DataGrid ItemsSource="{Binding ReportView}" AutoGenerateColumns="True"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 6. ГРАФИКИ ================= -->
+            <TabItem Header="Графики">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="*,*" Margin="10">
+                    <Border Grid.Row="0" Grid.Column="0" Background="White" CornerRadius="8" Padding="10" Margin="0,0,6,6">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
+                                <Button DockPanel.Dock="Right" Content="Сохранить в PNG" Command="{Binding SaveChart1Command}"/>
+                                <TextBlock Text="Объём продаж по моделям, ₽" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <lvc:CartesianChart Series="{Binding SalesByModel}"
+                                                XAxes="{Binding ModelXAxis}"
+                                                YAxes="{Binding MoneyYAxis}"
+                                                TooltipPosition="Top"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1" Background="White" CornerRadius="8" Padding="10" Margin="6,0,0,6">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
+                                <Button DockPanel.Dock="Right" Content="Сохранить в PNG" Command="{Binding SaveChart2Command}"/>
+                                <TextBlock Text="Доля продаж по покупателям" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <lvc:PieChart Series="{Binding ShareByCustomer}"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Background="White" CornerRadius="8" Padding="10" Margin="0,6,6,0">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
+                                <Button DockPanel.Dock="Right" Content="Сохранить в PNG" Command="{Binding SaveChart3Command}"/>
+                                <TextBlock Text="Динамика продаж по месяцам" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <lvc:CartesianChart Series="{Binding MonthlyTrend}"
+                                                XAxes="{Binding MonthXAxis}"
+                                                YAxes="{Binding MoneyYAxis}"
+                                                TooltipPosition="Top"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="8" Padding="10" Margin="6,6,0,0">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
+                                <Button DockPanel.Dock="Right" Content="Сохранить в PNG" Command="{Binding SaveChart4Command}"/>
+                                <TextBlock Text="Распределение стоимости моделей" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <lvc:CartesianChart Series="{Binding PriceHistogram}"
+                                                XAxes="{Binding PriceXAxis}"
+                                                YAxes="{Binding CountYAxis}"
+                                                TooltipPosition="Top"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= 7. ИМПОРТ / ЭКСПОРТ ================= -->
+            <TabItem Header="Импорт/Экспорт">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="*,Auto" Margin="10">
+                    <Border Grid.Row="0" Grid.Column="0" Background="White" CornerRadius="8" Padding="16" Margin="0,0,6,0">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Импорт данных" Classes="h2"/>
+                            <TextBlock Text="Формат / таблица" Classes="label"/>
+                            <ComboBox ItemsSource="{Binding ImportSources}" SelectedIndex="{Binding SelectedImportSource}"/>
+                            <TextBlock Text="Путь к файлу" Classes="label"/>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding ImportPath}" Watermark="C:\data\customers.csv"/>
+                                <Button Grid.Column="1" Content="Обзор..." Command="{Binding BrowseImportCommand}"/>
+                            </Grid>
+                            <Button Classes="accent" Content="Выполнить импорт" Command="{Binding ImportCommand}" Margin="0,12,0,0"/>
+                            <TextBlock Text="Журнал ошибок импорта (строка + причина)" Classes="label" Margin="0,16,0,4"/>
+                            <DataGrid ItemsSource="{Binding ImportErrors}" Height="220" AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Строка" Binding="{Binding Line}" Width="70"/>
+                                    <DataGridTextColumn Header="Причина" Binding="{Binding Reason}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1" Background="White" CornerRadius="8" Padding="16" Margin="6,0,0,0">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Экспорт данных" Classes="h2"/>
+                            <TextBlock Text="Что выгружаем" Classes="label"/>
+                            <ComboBox ItemsSource="{Binding ExportSubjects}" SelectedIndex="{Binding SelectedExportSubject}"/>
+                            <TextBlock Text="Формат файла" Classes="label"/>
+                            <ComboBox ItemsSource="{Binding ExportFormats}" SelectedIndex="{Binding SelectedExportFormat}"/>
+                            <TextBlock Text="Путь сохранения" Classes="label"/>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Text="{Binding ExportPath}" Watermark="C:\reports\report.xlsx"/>
+                                <Button Grid.Column="1" Content="Обзор..." Command="{Binding BrowseExportCommand}"/>
+                            </Grid>
+                            <Button Classes="accent" Content="Выполнить экспорт" Command="{Binding ExportCommand}" Margin="0,12,0,0"/>
+                            <TextBlock Text="Excel — денежный формат и автоподбор ширины колонок. CSV — для анализа. PDF — отчёт с итогами и графиком."
+                                       TextWrapping="Wrap" Foreground="#666" Margin="0,16,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#FFF4E5" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Уведомления: просроченные договоры" FontWeight="Bold" Foreground="#B26A00"/>
+                            <ItemsControl ItemsSource="{Binding OverdueNotices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="#B26A00"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>
